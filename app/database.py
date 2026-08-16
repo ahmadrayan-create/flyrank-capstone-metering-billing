@@ -1,8 +1,10 @@
+# app/database.py
 from sqlmodel import create_engine, Session, SQLModel
 from app.config import settings
-from app import models  # Crucial: registers Tenant and UsageEvent with SQLModel.metadata
+from app import models  # Crucial: registers models with SQLModel.metadata
 
-engine = create_engine(settings.database_url, echo=True)
+# Set echo=False for clean logs, and add pool_pre_ping to handle dropped connections safely
+engine = create_engine(settings.database_url, echo=False, pool_pre_ping=True)
 
 def init_db():
     SQLModel.metadata.create_all(engine)
