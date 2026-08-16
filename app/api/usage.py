@@ -1,18 +1,55 @@
-from fastapi import APIRouter, Depends, HTTPException
+# app/api/usage.py
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlmodel import Session, select, func
 from app.database import get_session
 from app.models import Tenant, UsageEvent, PlanName
 from app.config import settings
+from app.services.cost import CostService
 
-router = APIRouter(prefix="/v1/usage", tags=["Usage & Projections"])
+# Removed redundant prefix="/v1/usage" since main.py scopes usage under /v1
+router = APIRouter(tags=["Usage & Projections"])
 
-@router.get("/projection/{tenant_id}")
+PLAN_LIMITS = {
+    PlanName.free: settings.free_tokens,
+    PlanName.pro: settings.pro_tokens,
+}
+
+@router.get("/usage")
+def get_tenant_usage(
+    x_tenant_id: int = Header(..., alias="X-Tenant-ID"),
+    session: Session = Depends(get_session),
+):
+    """Retrieves cumulative aggregate usage statistics, plan limits, and accrued cost calculations."""
+    tenant = session.get(Tenant, x_tenant_id)
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+
+    usage_stmt = select(func.coalesce(func.sum(UsageEvent.quantity), 0)).where(
+        UsageEvent.tenant_id == x_tenant_id,
+        UsageEvent.event_type != "api_call"
+    )
+    total_used = session.exec(usage_stmt).first() or 0
+
+    plan_limit = PLAN_LIMITS.get(tenant.plan, settings.free_tokens)
+    cost_service = CostService(session)
+    cost_data = cost_service.calculate_current_cost(x_tenant_id)
+
+    return {
+        "tenant_id": x_tenant_id,
+        "plan": tenant.plan,
+        "used_tokens": total_used,
+        "token_limit": plan_limit,
+        "usage_percentage": round((total_used / plan_limit) * 100, 2) if plan_limit else 0,
+        "cost": cost_data,
+    }
+
+
+@router.get("/usage/projection/{tenant_id}")
 def get_usage_projection(tenant_id: int, session: Session = Depends(get_session)):
     tenant = session.get(Tenant, tenant_id)
     if not tenant:
         raise HTTPException(status_code=404, detail="Tenant not found")
 
-    # Calculate current usage
     api_calls = session.exec(
         select(func.coalesce(func.sum(UsageEvent.quantity), 0)).where(
             UsageEvent.tenant_id == tenant_id,
