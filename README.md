@@ -333,7 +333,8 @@ python -m pytest tests/ -v
 ```
 
 ```text
-[Paste terminal pytest output here]
+<img width="1914" height="743" alt="image" src="https://github.com/user-attachments/assets/dfdb1308-b1ba-4e63-afbf-eef6e0fb293d" />
+
 
 ```
 
@@ -345,7 +346,8 @@ stripe trigger checkout.session.completed
 ```
 
 ```text
-[Paste Stripe CLI forward log here]
+<img width="814" height="138" alt="image" src="https://github.com/user-attachments/assets/7fa93dfc-d344-4b33-a316-6f90d4473dd2" />
+
 
 ```
 
