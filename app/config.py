@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     price_output_token: int = 15
     price_reasoning_token: int = 15
 
+    # ... existing fields ...
+    price_input_token: int = 1       # micro-cents per token
+    price_cached_input_token: int = 0
+    price_output_token: int = 3
+    price_reasoning_token: int = 3
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
