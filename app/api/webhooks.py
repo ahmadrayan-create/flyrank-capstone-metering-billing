@@ -1,15 +1,14 @@
+# app/api/webhooks.py
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlmodel import Session
+from sqlmodel import Session, select
 from app.database import get_session
-from app.models import Tenant, PlanName
+from app.models import Tenant, PlanName, ProcessedStripeEvent
 from app.config import settings
 import stripe
 
 router = APIRouter(tags=["Stripe Webhooks"])
 
-PROCESSED_EVENTS = set()
-
-@router.post("/webhooks/stripe")
+@router.post("/stripe")
 async def stripe_webhook(request: Request, session: Session = Depends(get_session)):
     payload = await request.body()
     sig_header = request.headers.get("stripe-signature")
@@ -25,8 +24,13 @@ async def stripe_webhook(request: Request, session: Session = Depends(get_sessio
     event_id = event.get("id") if isinstance(event, dict) else getattr(event, "id", None)
     event_type = event.get("type") if isinstance(event, dict) else getattr(event, "type", None)
 
-    if event_id in PROCESSED_EVENTS:
-        return {"status": "already_processed"}
+    # Durable database-backed deduplication check
+    if event_id:
+        existing_event = session.exec(
+            select(ProcessedStripeEvent).where(ProcessedStripeEvent.event_id == event_id)
+        ).first()
+        if existing_event:
+            return {"status": "already_processed"}
 
     if event_type == "checkout.session.completed":
         event_data = event.get("data", {}) if isinstance(event, dict) else getattr(event, "data", {})
@@ -62,11 +66,12 @@ async def stripe_webhook(request: Request, session: Session = Depends(get_sessio
                         tenant.plan = PlanName.pro
 
                     session.add(tenant)
-                    session.commit()
-                    session.refresh(tenant)
             except (ValueError, TypeError):
                 pass
 
+    # Persist processed event ID in database to prevent replay attacks across restarts
     if event_id:
-        PROCESSED_EVENTS.add(event_id)
+        session.add(ProcessedStripeEvent(event_id=event_id))
+    
+    session.commit()
     return {"status": "success"}
