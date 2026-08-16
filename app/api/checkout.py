@@ -1,10 +1,12 @@
+# app/api/checkout.py
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session
 from app.database import get_session
 from app.models import Tenant
 from app.services.stripe_service import StripeService
 
-router = APIRouter(prefix="/v1", tags=["Stripe Checkout"])
+# Removed redundant prefix="/v1" since main.py already scopes it under /v1
+router = APIRouter(tags=["Stripe Checkout"])
 
 @router.post("/checkout")
 def create_checkout(tenant_id: int, email: str, session: Session = Depends(get_session)):
