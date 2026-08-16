@@ -1,0 +1,20 @@
+version: "1.0"
+project: flyrank-capstone-metering-billing
+
+runtime:
+  language: python
+  version: "3.11"
+
+commands:
+  install: pip install -r requirements.txt
+  run: uvicorn app.main:app --host 0.0.0.0 --port 8000
+  test: python -m pytest tests/ -v
+
+ports:
+  - 8000
+
+probes:
+  - name: "API Health Check"
+    endpoint: "/health"
+    method: GET
+    expected_status: 200
