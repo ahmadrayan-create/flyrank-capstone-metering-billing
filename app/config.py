@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     price_output_token: int = 3
     price_reasoning_token: int = 3
 
+    stripe_secret_key: str = "sk_test_..."
+    stripe_webhook_secret: str = "whsec_..."
+    stripe_pro_price_id: str = "price_1U52CKGUIoxChaDrzE91o6mN"
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
