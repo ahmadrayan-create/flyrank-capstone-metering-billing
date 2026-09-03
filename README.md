@@ -242,6 +242,7 @@ Before testing, confirm the following:
   ```powershell
   docker compose ps
   ```
+<img width="804" height="113" alt="image" src="https://github.com/user-attachments/assets/7d0ee94a-dac6-4b30-95c6-5674e16019c1" />
 
   The `billing_postgres` service should show `healthy`, and `billing_app` should show `Up`.
 3. A `.env` file exists in the project root. The local test setup uses the configured database URL for webhook tests.
@@ -259,6 +260,7 @@ Run the complete suite from the project root:
 ```powershell
 .\venv\Scripts\python.exe -m pytest tests/ -v --tb=short
 ```
+<img width="808" height="109" alt="image" src="https://github.com/user-attachments/assets/5ec1292f-8134-46e5-be10-6c0b7a94fd8a" />
 
 Verified output in the current project state: **4 passed, 1 failed**. The remaining failure is `tests/test_cost.py::test_cost_calculation`, because the test expects an integer while `CostService` returns a detailed cost dictionary. The metering, quota, and webhook tests pass.
 
@@ -269,24 +271,28 @@ Run the cost test:
 ```powershell
 .\venv\Scripts\python.exe -m pytest tests/test_cost.py -v --tb=short
 ```
+<img width="710" height="122" alt="image" src="https://github.com/user-attachments/assets/44b033e1-8cfe-418f-94dc-3b3fdc164d06" />
 
 Run the metering test:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest tests/test_meter.py -v --tb=short
 ```
+<img width="806" height="118" alt="image" src="https://github.com/user-attachments/assets/da6cf329-98e9-4b54-85c2-4d13b515e55c" />
 
 Run the quota test:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest tests/test_quota.py -v --tb=short
 ```
+<img width="800" height="108" alt="image" src="https://github.com/user-attachments/assets/959a374a-20ed-45cb-b5f7-a98c116d6bec" />
 
 Run the webhook tests:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest tests/test_webhooks.py -v --tb=short
 ```
+<img width="799" height="127" alt="image" src="https://github.com/user-attachments/assets/722fbfdd-61d2-447e-9f72-5cfd4499e73f" />
 
 ### Capture Test Results in VS Code
 
