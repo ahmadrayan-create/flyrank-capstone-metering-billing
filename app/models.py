@@ -41,3 +41,10 @@ class Subscription(SQLModel, table=True):
     status: str
     current_period_end: datetime
     created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class ProcessedStripeEvent(SQLModel, table=True):
+    __tablename__ = "processed_stripe_events"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    event_id: str = Field(unique=True, index=True)
+    processed_at: datetime = Field(default_factory=datetime.utcnow)

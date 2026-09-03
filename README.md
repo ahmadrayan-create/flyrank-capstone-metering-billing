@@ -230,6 +230,78 @@ Copy the webhook signing secret printed by the CLI (`whsec_...`) into your `.env
 
 ---
 
+## Tests
+
+### Pre-flight Checklist
+
+Before testing, confirm the following:
+
+1. Docker Desktop is running.
+2. PostgreSQL and the FastAPI container are started and healthy:
+
+  ```powershell
+  docker compose ps
+  ```
+
+  The `billing_postgres` service should show `healthy`, and `billing_app` should show `Up`.
+3. A `.env` file exists in the project root. The local test setup uses the configured database URL for webhook tests.
+4. The project virtual environment exists. If it does not, create it and install dependencies:
+
+  ```powershell
+  py -3.11 -m venv venv
+  .\venv\Scripts\python.exe -m pip install -r requirements.txt
+  ```
+
+### Run All Tests
+
+Run the complete suite from the project root:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests/ -v --tb=short
+```
+
+Verified output in the current project state: **4 passed, 1 failed**. The remaining failure is `tests/test_cost.py::test_cost_calculation`, because the test expects an integer while `CostService` returns a detailed cost dictionary. The metering, quota, and webhook tests pass.
+
+### Run Individual Test Groups
+
+Run the cost test:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests/test_cost.py -v --tb=short
+```
+
+Run the metering test:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests/test_meter.py -v --tb=short
+```
+
+Run the quota test:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests/test_quota.py -v --tb=short
+```
+
+Run the webhook tests:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests/test_webhooks.py -v --tb=short
+```
+
+### Capture Test Results in VS Code
+
+Repeat these steps after each test command above:
+
+1. Open **Terminal > New Terminal** in VS Code.
+2. Run the command and wait until pytest displays its final summary.
+3. Expand the terminal panel so the command, test names, and summary are visible.
+4. Press `Win + Shift + S` and select the terminal output area.
+5. Save the screenshot with a name matching the test group, such as `tests-all.png`, `test-cost.png`, `test-meter.png`, `test-quota.png`, or `test-webhooks.png`.
+
+For the full-suite screenshot, include the final line showing `4 passed, 1 failed`. For passing groups, include the final line showing the relevant number of passed tests. For the cost screenshot, keep the assertion traceback visible so the reason for the failure is recorded.
+
+---
+
 ## API Reference & Examples
 
 ### 1. Execute Billable Generation (`POST /v1/generate`)

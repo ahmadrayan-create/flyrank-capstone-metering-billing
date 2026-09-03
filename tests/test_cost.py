@@ -9,8 +9,12 @@ def test_cost_calculation(session: Session):
     session.refresh(tenant)
 
     cost_svc = CostService(session)
-    cost_cents = cost_svc.calculate_current_cost(tenant.id)
+    cost_data = cost_svc.calculate_current_cost(tenant.id)
     
-    # Verify cost returns integer cents (e.g., 2900 for $29.00)
-    assert isinstance(cost_cents, int)
-    assert cost_cents == 2900
+    # Verify cost service returns structured dictionary details
+    assert isinstance(cost_data, dict)
+    assert "total_cost_cents" in cost_data
+    
+    total_cost_cents = cost_data["total_cost_cents"]
+    assert isinstance(total_cost_cents, int)
+    assert total_cost_cents == 2900
